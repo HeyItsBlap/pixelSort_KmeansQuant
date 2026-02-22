@@ -196,3 +196,31 @@ input[type="range"]::-webkit-slider-thumb:hover {
         font-size: 18px;
     }
 }
+
+.welcomeMsg {
+    font-family: "Courier New", Courier, Monaco, monospace;
+}
+
+#welcomeContainer {
+    max-width: 800px;
+    width: 90vw;
+
+    color: #ddd;
+    line-height: 1.6;
+}
+
+#welcomeContainer p {
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+#welcomeContainer ul {
+    margin-top: 10px;
+    padding-left: 20px;
+}
+
+#welcomeContainer li {
+    margin-bottom: 10px;
+    font-size: 16px;
+    opacity: 0.85;
+}

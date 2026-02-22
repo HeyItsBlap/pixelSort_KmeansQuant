@@ -1,6 +1,7 @@
 //get the canvas and context
 let canvas = document.getElementById("myCanvas");
 let ctx = canvas.getContext("2d", {willReadFrequently: true});
+let welcomeMsg = document.getElementById("welcomeContainer");
 
 //mode selector
 let mode = "upload"; //default
@@ -165,7 +166,7 @@ function initCameraMode() {
     }
 
     resetParams();
-    showUI(true);
+    welcomeMsg.style.display = "none";
 
     startWebcam();
 
@@ -173,6 +174,7 @@ function initCameraMode() {
         canvas.width = webcam.videoWidth;
         canvas.height = webcam.videoHeight;
         
+        showUI(true);
         canvas.style.display = "block";
         thresholdSlider.style.display = "block";
         thresholdLabel.style.display = "block";
@@ -229,6 +231,7 @@ photoInput.addEventListener("change", function(e) {
     };
 
     //hide unused UI and show useful UI
+    welcomeMsg.style.display = "none";
     showUI(true);
     canvas.style.display = "block";
     thresholdSlider.style.display = "block";
@@ -244,7 +247,11 @@ function render() {
         return;
     }
 
-    ctx.drawImage(webcam, 0, 0, canvas.width, canvas.height);
+    //mirror camera
+    ctx.save();
+    ctx.scale(-1, 1);
+    ctx.drawImage(webcam, -canvas.width, 0, canvas.width, canvas.height);
+    ctx.restore();
 
     let imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
     let rgba = imageData.data;

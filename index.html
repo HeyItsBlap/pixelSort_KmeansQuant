@@ -50,6 +50,30 @@
 
             <button id="resetCentroids">Reset Centroids</button>
         </div>
+        <div id="welcomeContainer">
+
+            <p class="welcomeMsg">
+                Hi there! Thanks for checking out my project!
+            </p>
+
+            <p class="welcomeMsg">
+                Please be aware that turning the sliders up may cause serious performance issues.
+                Particularly the sampling ratio, iterations, and color count.
+            </p>
+
+            <p class="welcomeMsg">
+                Try using a low color count and experiment with the sorting threshold for cool imagery.
+            </p>
+
+            <ul class="welcomeMsg">
+                <li class="welcomeMsg"><strong class="welcomeMsg">Sort Threshold:</strong> Defines how many pixels get selected for sorting.</li>
+                <li class="welcomeMsg"><strong class="welcomeMsg">Quantized:</strong> Toggles reduced color depth.</li>
+                <li class="welcomeMsg"><strong class="welcomeMsg">Color Amount:</strong> Number of colors used in quantization.</li>
+                <li class="welcomeMsg"><strong class="welcomeMsg">Iterations:</strong> Controls how many passes the palette sampling algorithm runs.</li>
+                <li class="welcomeMsg"><strong class="welcomeMsg">Smoothing:</strong> (Video Only) Blends previous frame into the next.</li>
+                <li class="welcomeMsg"><strong class="welcomeMsg">Sampling Ratio:</strong> (Video Only) How much of the frame is sampled. Computationally expensive.</li>
+            </ul>
+        </div>
     </div>
     <script src="pixelSort.js"></script>
 </body>
