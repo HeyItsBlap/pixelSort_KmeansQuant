@@ -1,0 +1,177 @@
+/* font */
+@font-face {
+    font-family: "highspeed";
+    src: url("./fonts/HIGHSPEED.TTF") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    font-family: highspeed, sans-serif;
+}
+
+/* Dark background */
+body {
+    background-color: #1e1e1e;
+}
+
+#contentDiv {
+    margin: 0;
+    margin-top: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    color: #f0f0f0;
+}
+
+canvas {
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    max-width: 90vw;
+    max-height: 70vh;
+}
+
+/* Controls container */
+#imageControls {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.controlRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 500px;
+    white-space: nowrap;
+}
+
+.controlRow label {
+    white-space: nowrap;
+    font-size: 20px;
+}
+
+/* Label styling */
+label {
+    font-size: 25px;
+    letter-spacing: 0.5px;
+    opacity: 0.8;
+}
+
+/* Slider styling */
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 250px;
+    height: 6px;
+    background: linear-gradient(to right, #444, #666);
+    border-radius: 5px;
+    outline: none;
+}
+
+/* Slider thumb */
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(255,255,255,0.4);
+    transition: transform 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+/* Nav container */
+#nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+
+    padding: 15px 0;
+    background-color: #1e1e1e;
+
+    z-index: 9999;
+}
+
+/* Base nav buttons */
+#nav button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    letter-spacing: 1px;
+}
+
+/* Hover effect */
+#nav button:hover {
+    transform: scale(1.2);
+}
+
+/* Selected state */
+#nav button.active {
+    opacity: 0.4;
+    cursor: default;
+    transform: none;
+}
+
+/* Input button */
+#photoInput {
+    color: transparent;
+    width: 116px; /* Adjust this to match the width of your button */
+    overflow: hidden;
+    vertical-align: middle;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+#photoInput::file-selector-button {
+    font-family: "Courier New", Courier, Monaco, monospace;
+    background: #444;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s ease, transform 0.2s ease;
+}
+
+#photoInput::file-selector-button:hover {
+    background: #666;
+    filter: brightness(1.15);
+}
+
+/* small canvas */
+#smallCanvas{
+    display: none;
+}
+
+#resetCentroids {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    letter-spacing: 1px;
+}
+
+#resetCentroids:hover{
+    transform: scale(1.2);
+}
