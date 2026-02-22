@@ -16,13 +16,13 @@ body {
 }
 
 #contentDiv {
-    margin: 0;
     margin-top: 80px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    height: 100vh;
+    min-height: calc(100vh - 60px); /* Allow scrolling if content is long */
+    padding: 10px;
+    box-sizing: border-box;
     color: #f0f0f0;
 }
 
@@ -35,11 +35,12 @@ canvas {
 
 /* Controls container */
 #imageControls {
-    margin-top: 20px;
+    margin-top: 15px;
     display: flex;
+    max-width: 400px; /* Prevent controls from getting too wide on tablets */
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
 }
 
 .controlRow {
@@ -65,6 +66,9 @@ label {
 
 /* Slider styling */
 input[type="range"] {
+    flex-grow: 1;
+    margin-right: 15px;
+    height: 25px;
     -webkit-appearance: none;
     appearance: none;
     width: 250px;

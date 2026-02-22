@@ -164,13 +164,15 @@ function initCameraMode() {
         cancelAnimationFrame(animationFrameId);
     }
 
+    resetParams();
+    showUI(true);
+
     startWebcam();
 
     webcam.onloadedmetadata = () => {
         canvas.width = webcam.videoWidth;
         canvas.height = webcam.videoHeight;
         
-        showUI(true);
         canvas.style.display = "block";
         thresholdSlider.style.display = "block";
         thresholdLabel.style.display = "block";
@@ -206,7 +208,8 @@ function initUploadMode() {
 
     webcam.srcObject = null;
 
-    showUI(false);
+    resetParams();
+
     canvas.style.display = "none";
     thresholdSlider.style.display = "none";
     thresholdLabel.style.display = "none";
@@ -276,6 +279,14 @@ function drawImage(image) {
         }
 
     ctx.putImageData(imageData,0,0);
+}
+
+function resetParams() {
+    quantCheck.checked = false;
+    isQuantized = false;
+    showUI(false);
+    showQuantUI(false);
+    thresholdSlider.value = 0;
 }
 
 
@@ -601,62 +612,23 @@ function initializeRandomCentroids(sampleRGBA, k) {
     return centroids;
 }
 
-//legacy/dump
+function handleResize() {
+    if (!image) return; // Only resize if an image is loaded
 
-// function rotateImage(rgba, w, h) {
-//     let output = new Uint8ClampedArray(rgba.length);
-//     let outIndex = 0;
-    
-//     for(let y = 0; y < h ; y++) {
-//         for(let x = 0; x < w; x++){
-//             output[outIndex] = rgba[(((h - 1 - x)* w + y) * 4)];
-//             output[outIndex + 1] = rgba[(((h - 1 - x)* w + y) * 4) + 1];
-//             output[outIndex + 2] = rgba[(((h - 1 - x)* w + y) * 4) + 2];
-//             output[outIndex + 3] = rgba[(((h - 1 - x)* w + y) * 4)+ 3];
-//             outIndex += 4;
-//         }
-//     }
-//     console.log(output.length)
-//     console.log(output)
-//     console.log(rgba);
-//     return new ImageData(output, h, w);
-// }
+    const maxWidth = window.innerWidth * 0.95;
+    const maxHeight = window.innerHeight * 0.5; // Reserve space for UI
 
-//wait for image to load and then start image processing operations
+    const scale = Math.min(
+        maxWidth / image.width,
+        maxHeight / image.height
+    );
 
-// terryImage.onload = () => {
-//     const maxWidth = window.innerWidth * 0.8;
-//     const maxHeight = window.innerHeight * 0.8;
+    canvas.width = image.width * scale;
+    canvas.height = image.height * scale;
 
-//     const scale = Math.min(
-//         maxWidth / terryImage.width,
-//         maxHeight / terryImage.height
-//     );
+    drawImage(image);
+}
 
-//     canvas.width = terryImage.width * scale;
-//     canvas.height = terryImage.height * scale;
-
-//     drawImage(terryImage);
-// };
-
-
-// //create the image and set the source. declare some variables and constants
-// let terryImage = new Image();
-// terryImage.src="media/city.jpg";
-// let imageData, rgba;
-
-//wait for image to load and then start image processing operations
-// terryImage.onload = () => {
-//     const maxWidth = window.innerWidth * 0.8;
-//     const maxHeight = window.innerHeight * 0.8;
-
-//     const scale = Math.min(
-//         maxWidth / terryImage.width,
-//         maxHeight / terryImage.height
-//     );
-
-//     canvas.width = terryImage.width * scale;
-//     canvas.height = terryImage.height * scale;
-
-//     drawImage(terryImage);
-// };
+// Listen for window resize and orientation changes
+window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', handleResize);
