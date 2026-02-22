@@ -37,7 +37,9 @@ canvas {
 #imageControls {
     margin-top: 15px;
     display: flex;
-    max-width: 400px; /* Prevent controls from getting too wide on tablets */
+    width: 100%;
+    max-width: 500px;
+    padding: 0 10px;
     flex-direction: column;
     align-items: center;
     gap: 12px;
@@ -47,9 +49,9 @@ canvas {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
-    width: 500px;
-    white-space: nowrap;
+    gap: 12px;
+    width: 90vw;
+    max-width: 500px;
 }
 
 .controlRow label {
@@ -67,11 +69,11 @@ label {
 /* Slider styling */
 input[type="range"] {
     flex-grow: 1;
+    min-width: 0; 
     margin-right: 15px;
     height: 25px;
     -webkit-appearance: none;
     appearance: none;
-    width: 250px;
     height: 6px;
     background: linear-gradient(to right, #444, #666);
     border-radius: 5px;
@@ -178,4 +180,19 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 #resetCentroids:hover{
     transform: scale(1.2);
+}
+
+@media (max-width: 600px) {
+    input[type="range"] {
+        height: 10px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        width: 22px;
+        height: 22px;
+    }
+
+    label {
+        font-size: 18px;
+    }
 }
