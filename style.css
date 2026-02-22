@@ -196,7 +196,3 @@ input[type="range"]::-webkit-slider-thumb:hover {
         font-size: 18px;
     }
 }
-
-video {
-    transform: scaleX(-1);
-}
