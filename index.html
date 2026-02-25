@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Document</title>
+    <title>Blap's pixel sort</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,13 +14,36 @@
     <div id="contentDiv">
         <input type="file" id="photoInput" style="display: none;">
         <video id="webcam" autoplay playsinline style="display: none;"></video>
-        <canvas id="myCanvas"></canvas>
+        <div id="canvasWrapper">
+            <div id="canvasTopBar">
+                <div id="palette"></div>
+                <button id="resetCentroids" class="actionBtn">Reset Colors</button>
+            </div>
+            <canvas id="myCanvas"></canvas>
+
+            <button id="savePhoto">
+                <img src="./media/camera.png" id="savePhotoImg" alt="Download">
+            </button>
+        </div>
+
         <canvas id = "smallCanvas"></canvas>
         <div id="imageControls">
 
             <div class = "controlRow">
                 <input type="range" name="threshSelect" id="threshold" min="0" max="765" step="3" value="0">
-                <label for="threshold" id="thresholdLabel">Sort Threshold</label>
+                <label for="threshold" id="thresholdLabel">Sort Threshold: </label>
+                <label for="threshold" id="thresholdVal" class="sliderValue">0</label>
+
+            </div>
+
+            <div class = "controlRow">
+                <input type="checkbox" name="invertSort" id="invertSort" value="false" onclick="updateSortOrder()">
+                <label for="invertSort" id="invertSortLabel">Invert Sort Order?</label>
+            </div>
+
+            <div class = "controlRow">
+                <input type="checkbox" name="vertical" id="vertical" value="false" onclick="updateOrientation()">
+                <label for="vertical" id="verticalLabel">Vertical Sort?</label>
             </div>
 
             <div class = "controlRow">
@@ -29,26 +52,29 @@
             </div>
 
             <div class = "controlRow">
-                <input type="range" name="colorAmt" id="colorAmt" min="2" max="100" step="1" value="4">
-                <label for="colorAmt" id="colorAmtLabel">Color Amount</label>
+                <input type="range" name="colorAmt" id="colorAmt" min="2" max="50" step="1" value="4">
+                <label for="colorAmt" id="colorAmtLabel">Color Amount: </label>
+                <label for="colorAmt" id="colorAmtVal" class="sliderValue">4</label>
             </div>
 
             <div class = "controlRow">
                 <input type="range" name="iterations" id="iterations" min="0" max="20" step="1" value="5">
-                <label for="iterations" id="iterationsLabel">Iterations</label>
+                <label for="iterations" id="iterationsLabel">Iterations: </label>
+                <label for="iterations" id="iterationsVal" class="sliderValue">5</label>
             </div>
 
             <div class = "controlRow">
                 <input type="range" name="smoothing" id="smoothing" min="0" max="1" step=".1" value=".2">
-                <label for="smoothing" id="smoothingLabel">Smoothing</label>
+                <label for="smoothing" id="smoothingLabel">Smoothing: </label>
+                <label for="smoothing" id="smoothingVal" class="sliderValue">.2</label>
             </div>
 
             <div class = "controlRow">
                 <input type="range" name="samplingRatio" id="samplingRatio" min=".1" max=".5" step=".1" value=".1">
-                <label for="samplingRatio" id="samplingRatioLabel">Sampling Ratio</label>
+                <label for="samplingRatio" id="samplingRatioLabel">Sampling Ratio: </label>
+                <label for="samplingRatio" id="samplingRatioVal" class="sliderValue">.1</label>
             </div>
 
-            <button id="resetCentroids">Reset Centroids</button>
         </div>
         <div id="welcomeContainer">
 

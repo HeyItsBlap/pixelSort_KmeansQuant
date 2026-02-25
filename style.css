@@ -43,6 +43,7 @@ canvas {
     flex-direction: column;
     align-items: center;
     gap: 12px;
+    display: none;
 }
 
 .controlRow {
@@ -167,21 +168,6 @@ input[type="range"]::-webkit-slider-thumb:hover {
 #smallCanvas{
     display: none;
 }
-
-#resetCentroids {
-    background: none;
-    border: none;
-    color: white;
-    font-size: 30px;
-    cursor: pointer;
-    transition: transform 0.2s ease, opacity 0.2s ease;
-    letter-spacing: 1px;
-}
-
-#resetCentroids:hover{
-    transform: scale(1.2);
-}
-
 @media (max-width: 600px) {
     input[type="range"] {
         height: 10px;
@@ -223,4 +209,73 @@ input[type="range"]::-webkit-slider-thumb:hover {
     margin-bottom: 10px;
     font-size: 16px;
     opacity: 0.85;
+}
+
+#canvasWrapper {
+    position: relative;
+    display: inline-block;
+}
+
+#savePhoto {
+    position: absolute;
+    bottom: 2px;
+    left: 2px;
+
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+#savePhotoImg {
+    width: 60px;
+    height: auto;
+    display: block;
+}
+
+#savePhoto:hover{
+    transform: scale(1.2);
+}
+
+/* Palette */
+#palette {
+    display: flex;
+    gap: 6px;
+    padding-bottom: 6px;
+    border-radius: 10px;
+    pointer-events: none;
+}
+.palette-swatch {
+    display: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.actionBtn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    letter-spacing: 1px;
+}
+
+.actionBtn:hover{
+    transform: scale(1.2);
+}
+
+#canvasTopBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.sliderValue {
+    color: #6792ff;
 }

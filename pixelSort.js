@@ -2,14 +2,40 @@
 let canvas = document.getElementById("myCanvas");
 let ctx = canvas.getContext("2d", {willReadFrequently: true});
 let welcomeMsg = document.getElementById("welcomeContainer");
+let imageControls = document.getElementById("imageControls");
+
+//Palette
+const palette = document.getElementById("palette");
+let swatches = [];
+const MAX_SWATCHES = 10;
+let lastPaletteUpdate = 0;
 
 //mode selector
 let mode = "upload"; //default
 let image;
 let stream = null;
 
+//orientation
+let verticalCheckbox = document.getElementById("vertical");
+let vertical = verticalCheckbox.checked;
+function updateOrientation() {
+    vertical = verticalCheckbox.checked;
+    if (mode === "upload" && image) {
+        drawImage(image);
+    }
+}
+
+let invertOrderCheckbox = document.getElementById("invertSort");
+let invertedSort = invertOrderCheckbox.checked;
+function updateSortOrder() {
+    invertedSort = invertOrderCheckbox.checked;
+    if (mode === "upload" && image) {
+        drawImage(image);
+    }
+}
+
 let webcamBtn = document.getElementById("camera");
-webcamBtn.addEventListener("click", () => {
+webcamBtn.addEventListener("click", function() {
     mode = "webcam";
     webcamBtn.classList.add("active");
     uploadBtn.classList.remove("active");
@@ -18,7 +44,7 @@ webcamBtn.addEventListener("click", () => {
 
 let uploadBtn = document.getElementById("photos");
 uploadBtn.classList.add("active");
-uploadBtn.addEventListener("click", () => {
+uploadBtn.addEventListener("click", function() {
     webcamBtn.classList.remove("active");
     uploadBtn.classList.add("active");
     initUploadMode();
@@ -27,11 +53,26 @@ uploadBtn.addEventListener("click", () => {
 //input
 photoInput = document.getElementById("photoInput");
 
+//output
+saveBtn = document.getElementById("savePhoto");
+saveBtn.addEventListener("click", function() {
+    canvas.toBlob((blob) => {
+
+        const downloadLink = document.createElement("a");
+        downloadLink.setAttribute("download", "stylized_photo.jpg")
+        downloadLink.href = URL.createObjectURL(blob);
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+    })
+})
+
 //get threshold
 const MAX_BRIGHTNESS = 765;
 let thresholdSlider = document.getElementById("threshold");
 let threshold = MAX_BRIGHTNESS - Number(thresholdSlider.value);
 let thresholdLabel = document.getElementById("thresholdLabel");
+let thresholdVal = document.getElementById("thresholdVal");
 
 //centroids
 let centroids = null;
@@ -44,25 +85,29 @@ let newCentroidToggle = true;
 
     let colorSlider = document.getElementById("colorAmt");
     let colorSliderLabel =  document.getElementById("colorAmtLabel");
+    let colorSliderVal = document.getElementById("colorAmtVal");
     let colorAmt = Number(colorSlider.value);
 
     let iterationSlider = document.getElementById("iterations");
     let iterationSliderLabel =  document.getElementById("iterationsLabel");
+    let iterationSliderVal =  document.getElementById("iterationsVal");
     let iterations = Number(iterationSlider.value);
 
     let smoothingSlider = document.getElementById("smoothing");
     let smoothingSliderLabel =  document.getElementById("smoothingLabel");
+    let smoothingSliderVal =  document.getElementById("smoothingVal");
     let smoothing = Number(smoothingSlider.value);
 
     let samplingRatioSlider = document.getElementById("samplingRatio")
     let samplingRatioLabel =  document.getElementById("samplingRatioLabel");
+    let samplingRatioVal =  document.getElementById("samplingRatioVal");
     let samplingRatio = Number(samplingRatioSlider.value);
 
     let quantSliders = [colorSlider, iterationSlider, smoothingSlider];
     let resetBtn = document.getElementById("resetCentroids");
 
     for (let s of quantSliders) {
-        s.addEventListener("input", () => {
+        s.addEventListener("input", function () {
             // Update the variables based on ID
             if (s.id === "colorAmt") {
                 colorAmt = Number(s.value);
@@ -71,6 +116,7 @@ let newCentroidToggle = true;
                 } else {
                     newCentroidToggle = true;
                 }
+                colorSliderVal.innerHTML = s.value;
             }
             if (s.id === "iterations") {
                 iterations = Number(s.value);
@@ -79,8 +125,12 @@ let newCentroidToggle = true;
                 } else {
                     newCentroidToggle = true;
                 }
+                iterationSliderVal.innerHTML = s.value;
             }
-            if (s.id === "smoothing") smoothing = Number(s.value);
+            if (s.id === "smoothing") {
+                smoothing = Number(s.value);
+                smoothingSliderVal.innerHTML = s.value;
+            }
         });
     }
 
@@ -92,7 +142,7 @@ let newCentroidToggle = true;
         }
     })
 
-    resetBtn.addEventListener("click", () => {
+    resetBtn.addEventListener("click", function() {
         newCentroidToggle = true;
         if (mode === "upload" && image) {
             drawImage(image);
@@ -101,6 +151,7 @@ let newCentroidToggle = true;
 
     thresholdSlider.addEventListener("input", function () {
         threshold = MAX_BRIGHTNESS - Number(thresholdSlider.value);
+        thresholdVal.innerHTML = Math.floor(100*(Number(thresholdSlider.value) / MAX_BRIGHTNESS));
         if (mode === "upload") {
             drawImage(image);
         }
@@ -110,35 +161,45 @@ let newCentroidToggle = true;
         if(bool) {
             colorSlider.style.display = "block";
             colorSliderLabel.style.display = "block";
+            colorSliderVal.style.display = "block";
             iterationSlider.style.display = "block";
             iterationSliderLabel.style.display = "block";
+            iterationSliderVal.style.display = "block";
             resetBtn.style.display = "block";
+            palette.style.display = "flex"
             if(mode === "webcam") {
                 smoothingSlider.style.display = "block";
                 smoothingSliderLabel.style.display = "block";
+                smoothingSliderVal.style.display = "block";
                 samplingRatioSlider.style.display = "block";
                 samplingRatioLabel.style.display = "block";
+                samplingRatioVal.style.display = "block";
             }
         } else {
             colorSlider.style.display = "none";
             colorSliderLabel.style.display = "none";
+            colorSliderVal.style.display = "none";
             iterationSlider.style.display = "none";
             iterationSliderLabel.style.display = "none";
+            iterationSliderVal.style.display = "none"
             smoothingSlider.style.display = "none";
             smoothingSliderLabel.style.display = "none";
+            smoothingSliderVal.style.display = "none";
             samplingRatioSlider.style.display = "none";
             samplingRatioLabel.style.display = "none";
+            samplingRatioVal.style.display = "none";
             resetBtn.style.display = "none";
+            palette.style.display = "none"
         }
     }
 
     function showUI(bool) {
         if(bool) {
-            quantCheck.style.display = "block";
-            quantCheckLabel.style.display = "block";
+            imageControls.style.display = "flex";
+            saveBtn.style.display = "block";
         } else {
-            quantCheck.style.display = "none";
-            quantCheckLabel.style.display = "none";
+            imageControls.style.display = "none";
+            saveBtn.style.display = "none";
             showQuantUI(false);
         }
     }
@@ -157,6 +218,7 @@ samplingRatioSlider.addEventListener("input", function () {
     samplingRatio = Number(samplingRatioSlider.value);
     smallCanvas.width = canvas.width * samplingRatio;
     smallCanvas.height = canvas.height * samplingRatio;
+    samplingRatioVal.innerHTML = samplingRatio;
 })
 
 function initCameraMode() {
@@ -236,10 +298,12 @@ photoInput.addEventListener("change", function(e) {
     canvas.style.display = "block";
     thresholdSlider.style.display = "block";
     thresholdLabel.style.display = "block";
+    
 });
 
 //start
 initUploadMode();
+initPalette(MAX_SWATCHES);
 
 //render 
 function render() {
@@ -263,7 +327,7 @@ function render() {
 
         kMeansQuantizeWebcam(smallRGBA, rgba, webcam.videoWidth, webcam.videoHeight, colorAmt, iterations);
     }
-    pixelSort(simpleThreshold(rgba, webcam.videoWidth ,webcam.videoHeight ,threshold).data, rgba, webcam.videoWidth, webcam.videoHeight);
+    pixelSort(simpleThreshold(rgba, webcam.videoWidth ,webcam.videoHeight ,threshold).data, rgba, webcam.videoWidth, webcam.videoHeight, vertical);
     ctx.putImageData(imageData, 0, 0);
 
     animationFrameId = requestAnimationFrame(render);
@@ -279,7 +343,7 @@ function drawImage(image) {
     rgba = imageData.data;
 
     //display
-    pixelSort(simpleThreshold(rgba,image.width,image.height,threshold).data,rgba,image.width,image.height);
+    pixelSort(simpleThreshold(rgba,image.width,image.height,threshold).data,rgba,image.width,image.height, vertical);
 
         if(isQuantized){
             kMeansQuantize(rgba, image.width, image.height, colorAmt, iterations);
@@ -290,10 +354,17 @@ function drawImage(image) {
 
 function resetParams() {
     quantCheck.checked = false;
+    verticalCheckbox.checked = false;
+    invertOrderCheckbox.checked = false;
     isQuantized = false;
     showUI(false);
     showQuantUI(false);
     thresholdSlider.value = 0;
+    colorSlider.value = 4;
+    iterationSlider.value = 5;
+    smoothingSlider.value = .2;
+    samplingRatioSlider.value = .1;
+    threshold = MAX_BRIGHTNESS;
 }
 
 
@@ -312,47 +383,66 @@ function simpleThreshold(rgba, w, h, threshold) {
     return new ImageData(output, w, h);
 }
 
-function pixelSort(mask, rgba, w, h) {
+function pixelSort(mask, rgba, w, h, vertical) {
 
-    for (let row = 0; row < h; row++) {
-        let rowStart = row * w * 4
-        let rowEnd = rowStart + w * 4
+    const outerLimit = vertical ? w : h;
+    const step = vertical ? w * 4 : 4;        
+
+    for (let outer = 0; outer < outerLimit; outer++) {
+
+        let lineStart = vertical ? outer * 4: outer * w * 4;
+
+        let lineEnd = vertical ? (h - 1) * w * 4 + outer * 4 + 4: lineStart + w * 4;
+
         let startPos, endPos;
-        let index = rowStart;
+        let index = lineStart;
 
-        while (index < rowEnd) {
-            //find next "selected" pixel
-            while (index < rowEnd && mask[index] <= 0 ) {
-                index = index + 4;
+        while (index < lineEnd) {
+
+            // find next selected pixel
+            while (index < lineEnd && mask[index] <= 0) {
+                index += step;
             }
+
             startPos = index;
-            //find next "culled" pixel or row end
-            while (index < rowEnd && mask[index] > 0) {
-                index = index + 4;
+
+            // find next culled pixel or line end
+            while (index < lineEnd && mask[index] > 0) {
+                index += step;
             }
+
             endPos = index;
 
-            //create array of pixels with added perceived luminance (0.2126*R + 0.7152*G + 0.0722*B)
             let spanArr = [];
-            for(let i = 0; i < (endPos - startPos) / 4; i++){
+            let spanLength = (endPos - startPos) / step;
+
+            for (let i = 0; i < spanLength; i++) {
+
+                let base = startPos + i * step;
+
                 let pixel = [];
-                pixel[0] = rgba[startPos + i*4]; //r
-                pixel[1] = rgba[startPos + i*4 + 1]; //g
-                pixel[2] = rgba[startPos + i*4 + 2]; //b
-                pixel[3] = rgba[startPos + i*4 + 3]; //a
-                pixel[4] = rgba[startPos + i*4]*0.2126 + rgba[startPos + i*4 +1]*0.7152 + rgba[startPos + i*4 +2]*0.0722; // perceived luminance
+                pixel[0] = rgba[base];
+                pixel[1] = rgba[base + 1];
+                pixel[2] = rgba[base + 2];
+                pixel[3] = rgba[base + 3];
+
+                pixel[4] = rgba[base] * 0.2126 + rgba[base + 1] * 0.7152 + rgba[base + 2] * 0.0722;
                 spanArr.push(pixel);
             }
 
-            //sort by luminance
-            spanArr.sort((a, b) => a[4] - b[4]);
+            if(invertedSort) {
+                spanArr.sort((a, b) => b[4] - a[4]);
+            } else {
+                spanArr.sort((a, b) => a[4] - b[4]);
+            }
 
-            //put back pixels in sorted order
-            for(let i = 0; i < (endPos - startPos) / 4; i++){
-                rgba[startPos + i*4] = spanArr[i][0]; //r
-                rgba[startPos + i*4 + 1] = spanArr[i][1]; //g
-                rgba[startPos + i*4 + 2] = spanArr[i][2]; //b
-                rgba[startPos + i*4 + 3] = spanArr[i][3]; //a
+            for (let i = 0; i < spanLength; i++) {
+                let base = startPos + i * step;
+
+                rgba[base]     = spanArr[i][0];
+                rgba[base + 1] = spanArr[i][1];
+                rgba[base + 2] = spanArr[i][2];
+                rgba[base + 3] = spanArr[i][3];
             }
         }
     }
@@ -480,6 +570,7 @@ function kMeansQuantize(rgba, w, h, k, n) {
         rgba[i + 1] = centroids[closestIndex][1];
         rgba[i + 2] = centroids[closestIndex][2];
     }
+    renderPalette(centroids);
 }
 
 function kMeansQuantizeWebcam(sampleRGBA ,rgba, w, h, k, n) {
@@ -589,6 +680,7 @@ function kMeansQuantizeWebcam(sampleRGBA ,rgba, w, h, k, n) {
         rgba[i + 1] = centroids[closestIndex][1];
         rgba[i + 2] = centroids[closestIndex][2];
     }
+    renderPalettePeriodically(centroids);
 }
 
 function initializeRandomCentroids(sampleRGBA, k) {
@@ -634,6 +726,36 @@ function handleResize() {
     canvas.height = image.height * scale;
 
     drawImage(image);
+}
+
+function initPalette(max) {
+  palette.innerHTML = "";
+  swatches = [];
+  for (let i = 0; i < max; i++) {
+    const swatch = document.createElement("div");
+    swatch.className = "palette-swatch";
+    palette.appendChild(swatch);
+    swatches.push(swatch);
+  }
+}
+
+function renderPalette(centroids) {
+  for (let i = 0; i < MAX_SWATCHES; i++) {
+    if (i < centroids.length) {
+      const c = centroids[i];
+      swatches[i].style.display = "block";
+      swatches[i].style.backgroundColor = `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+    } else {
+      swatches[i].style.display = "none";
+    }
+  }
+}
+
+function renderPalettePeriodically(centroids) {
+  const now = performance.now();
+  if (now - lastPaletteUpdate < 200) return; //5 times per second
+  renderPalette(centroids);
+  lastPaletteUpdate = now;
 }
 
 // Listen for window resize and orientation changes
